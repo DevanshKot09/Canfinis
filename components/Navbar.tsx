@@ -6,16 +6,16 @@ const NAV_LINKS = [
   { label: "Home", href: "/" },
   {
     label: "About",
-    href: "#about",
+    href: "/about-us",
     children: [
       { label: "About Us", href: "/about-us" },
       { label: "Our Journey", href: "/our-journey" },
     ],
   },
-  { label: "Canfinis Pipeline", href: "#pipeline" },
+  { label: "Canfinis Pipeline", href: "/canfinis-pipeline" },
   { label: "Careers", href: "/careers" },
-  { label: "Events & News", href: "#events" },
-  { label: "Contact Us", href: "#contact" },
+  { label: "Events & News", href: "/events" },
+  { label: "Contact Us", href: "/contact-us" },
 ];
 
 export default function Navbar({ announcementVisible }: { announcementVisible: boolean }) {
@@ -75,13 +75,13 @@ export default function Navbar({ announcementVisible }: { announcementVisible: b
               {NAV_LINKS.map((link) =>
                 link.children ? (
                   <div key={link.label} className="dropdown">
-                    <a
+                    <Link
                       href={link.href}
                       className="nav-link"
                     >
                       {link.label}
                       <span style={{ fontSize: "0.6rem", marginLeft: "4px", opacity: 0.7 }}>▾</span>
-                    </a>
+                    </Link>
                     <div className="dropdown-menu">
                       {link.children.map((child) => (
                         <Link key={child.href} href={child.href} className="dropdown-item">
@@ -91,21 +91,21 @@ export default function Navbar({ announcementVisible }: { announcementVisible: b
                     </div>
                   </div>
                 ) : (
-                  <a
+                  <Link
                     key={link.label}
                     href={link.href}
                     className="nav-link"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 )
               )}
             </div>
 
             {/* CTA + Hamburger */}
             <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-              <a
-                href="#contact"
+              <Link
+                href="/contact-us"
                 className="btn-primary hidden-mobile"
                 style={{ padding: "10px 24px", fontSize: "0.8rem" }}
               >
@@ -113,7 +113,7 @@ export default function Navbar({ announcementVisible }: { announcementVisible: b
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <path d="M7 17L17 7M17 7H7M17 7v10" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-              </a>
+              </Link>
               <button
                 id="hamburger-btn"
                 onClick={() => setMobileOpen(true)}
@@ -161,7 +161,7 @@ export default function Navbar({ announcementVisible }: { announcementVisible: b
           </div>
           {NAV_LINKS.map((link) => (
             <div key={link.label} style={{ borderBottom: "1px solid var(--border)" }}>
-              <a
+              <Link
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
                 style={{
@@ -176,7 +176,7 @@ export default function Navbar({ announcementVisible }: { announcementVisible: b
                 }}
               >
                 {link.label}
-              </a>
+              </Link>
               {link.children && (
                 <div style={{ paddingBottom: "12px" }}>
                   {link.children.map((c) => (
@@ -200,12 +200,18 @@ export default function Navbar({ announcementVisible }: { announcementVisible: b
             </div>
           ))}
           <div style={{ marginTop: "32px" }}>
-            <a href="#contact" onClick={() => setMobileOpen(false)} className="btn-primary" style={{ width: "100%", justifyContent: "center" }}>
+            <Link
+              href="/contact-us"
+              onClick={() => setMobileOpen(false)}
+              className="btn-primary"
+              style={{ width: "100%", justifyContent: "center" }}
+            >
               Contact Us ↗
-            </a>
+            </Link>
           </div>
         </div>
       </div>
+
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
@@ -5,22 +7,23 @@ export default function Footer() {
     "Company": [
       { label: "About Us", href: "/about-us" },
       { label: "Our Journey", href: "/our-journey" },
-      { label: "Our Team", href: "#team" },
+      { label: "Our Team", href: "/about-us#team" },
       { label: "Careers", href: "/careers" },
     ],
     "Research": [
-      { label: "Canfinis Pipeline", href: "#pipeline" },
-      { label: "TME Platform", href: "#services" },
-      { label: "CAR-T Program", href: "#pipeline" },
+      { label: "Canfinis Pipeline", href: "/canfinis-pipeline" },
+      { label: "TME Platform", href: "/canfinis-pipeline" },
+      { label: "CAR-T Program", href: "/canfinis-pipeline" },
       { label: "Publications", href: "#" },
     ],
     "Connect": [
-      { label: "Events & News", href: "#news" },
-      { label: "Contact Us", href: "#contact" },
-      { label: "Partnerships", href: "#contact" },
-      { label: "Media Enquiries", href: "#contact" },
+      { label: "Events & News", href: "/events" },
+      { label: "Contact Us", href: "/contact-us" },
+      { label: "Partnerships", href: "/contact-us" },
+      { label: "Media Enquiries", href: "/contact-us" },
     ],
   };
+
 
   const socials = [
     {
@@ -297,7 +300,7 @@ export default function Footer() {
               <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "12px" }}>
                 {items.map((item) => (
                   <li key={item.label}>
-                    <a
+                    <Link
                       href={item.href}
                       style={{
                         color: "rgba(255,255,255,0.4)",
@@ -311,7 +314,7 @@ export default function Footer() {
                       className="footer-link"
                     >
                       {item.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>

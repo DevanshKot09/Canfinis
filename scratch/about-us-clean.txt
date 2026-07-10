@@ -1,0 +1,33 @@
+======================================================
+=== CLEAN TEXT FROM about-us.html ===
+======================================================
+
+[P]: CanFinis Therapeutics, an oncology research and cell therapy start-up based in Kolkata, was founded by leading technology experts, entrepreneurs, and clinicians. The company has developed an innovative tumor microenvironment platform that tests the efficacy of both standard care drugs and novel molecules ex vivo at the preclinical stage. This platform is utilized by oncology drug discovery companies. Additionally, CanFinis is working on pioneering CAR-T therapies targeting solid tumors prevalent in India and Southeast Asia. The company is poised for a potential collaboration to develop and commercialize a novel CAR-T product in India and Southeast Asia. CanFinis aims to enhance CAR-T therapies by leveraging a deep understanding of patient tumor antigens to optimize treatments, reduce time, and cut costs. With its advanced tumor microenvironment platform and CAR-T innovations, CanFinis is set to transform patient care and establish a significant market for personalized cancer treatments by integrating global talent and technologies.
+[H2]: Affordable Treatment
+[H2]: Market Growth &amp; Opportunity
+[H4]: Why support us?
+[H2]: We are a Life Sciences Start-Up
+[H2]: Qualified Team
+[H2]: Tailored Precision
+[H2]: Breaking Barriers
+[H2]: Revolutionizing Treatment
+[H4]: CanFinis
+[H2]: OUR VISION
+[H4]: CanFinis
+[H2]: OUR MISSION
+[H4]: Team member
+[H2]: Co-Founders
+[H3]: Dr. Amjad Husain
+[H3]: Dr. Chandra Ghosh
+[H3]: Dr. Pradip Majumder
+[H4]: Team member
+[H2]: Clinical Advisory Board
+[H3]: Dr. Badal Kumar Sahu
+[H3]: Dr. Manas Kr. Mondal
+[H3]: Dr. Pinaki Roy
+[H4]: Team member
+[H2]: Scientific Advisory Board
+[H3]: Dr. Pradip Majumder
+[H3]: Dr. Chandra Ghosh
+[H3]: Dr. Amjad Husain
+[H3]: About Us

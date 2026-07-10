@@ -1,0 +1,24 @@
+======================================================
+=== CLEAN TEXT FROM journey.html ===
+======================================================
+
+[H4]: CanFinis Journey
+[H2]: Revolutionizing Cancer Care: Our Story at CanFinis
+[P]: At CanFinis, our journey began with a vision to revolutionize cancer treatment through innovative CAR-T therapy. Fueled by a passion for impact, we&#8217;ve pursued excellence in science, overcoming challenges to provide personalized, affordable treatments for hematological and solid cancers
+[H2]: Registered Company
+[P]: CanFinis Therapeutics is a private limited company incorporated in 2021 and registered with the Ministry of Corporate Affairs (MCA) in India. As a legally recognized entity, CanFinis Therapeutics complies with all regulatory requirements set forth by the MCA. For those interested in obtaining specific data related to CanFinis Therapeutics, such as registration details, financial records, annual returns, or other corporate filings, these can be accessed through the MCA&#8217;s official website. Additionally, for any inquiries or further assistance, you can write to us directly. We are committed to providing transparent and accurate information about our company&#8217;s operations and financial standing
+[H2]: Qualified Researchers
+[P]: At CanFinis Therapeutics, the team includes globally renowned scientists who bring unparalleled expertise to the field of oncology and cell therapy. These esteemed professionals, recognized for their groundbreaking research and contributions to cancer treatment, play a pivotal role in advancing CanFinis’s innovative approaches. Their extensive experience and global perspective enhance the company’s efforts to develop cutting-edge tumor microenvironment platforms and novel CAR-T therapies. By integrating their profound knowledge and international insights, CanFinis Therapeutics is well-positioned to drive transformative progress in cancer care and establish a significant impact on global treatment paradigms.
+[H2]: Advance Lab Setup
+[P]: CanFinis Therapeutics operates an advanced laboratory at RISE foundation, IISER Kolkata, a premier research institution equipped with state of the art research accelerator. This state-of-the-art facility is dedicated to developing and refining our tumor microenvironment platform and CAR-T therapies. Equipped with cutting-edge technology and hosted within a leading academic environment, the lab supports innovative research and facilitates collaboration with top scientists and clinicians across multiple institutes and hospitals. The strategic location at IISER Kolkata provides CanFinis with access to a robust network of scientific expertise and resources, fostering an environment conducive to breakthroughs in cancer treatment and accelerating the development of next-generation therapies.
+[H4]: our CanFinis History
+[H2]: How We Started CanFinis
+[H4]: Sample Heading
+[P]: Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,
+[H4]: Sample Heading
+[P]: Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,
+[H4]: Sample Heading
+[P]: Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,
+[H4]: Sample Heading
+[P]: Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,
+[H3]: Our Journey

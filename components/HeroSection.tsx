@@ -9,8 +9,9 @@ const SLIDES = [
     accent: "with Innovative CAR-T Solutions",
     subtext:
       "Pioneering cell therapy that transforms how cancer is treated — targeting solid tumors across India and Southeast Asia.",
-    cta: { label: "Explore Our Science", href: "#about" },
+    cta: { label: "Explore Our Science", href: "/about-us" },
     video: { label: "Watch Overview", href: "https://www.youtube.com/watch?v=c7HS3dBV3SI" },
+    bg: "/iiser-kolkata-lab.png",
   },
   {
     id: 2,
@@ -19,8 +20,9 @@ const SLIDES = [
     accent: "Preclinical ex vivo Testing Solutions",
     subtext:
       "An innovative tumor microenvironment platform testing standard care drugs and novel molecules ex vivo at the preclinical stage.",
-    cta: { label: "Our Pipeline", href: "#pipeline" },
+    cta: { label: "Our Pipeline", href: "/canfinis-pipeline" },
     video: { label: "Watch Overview", href: "https://www.youtube.com/watch?v=c7HS3dBV3SI" },
+    bg: "/cart-cell-therapy.png",
   },
 ];
 
@@ -155,6 +157,25 @@ export default function HeroSection({ topOffset }: { topOffset: string }) {
         minHeight: "70vh",
       }}
     >
+      {/* Slide background images — cross-fade */}
+      {SLIDES.map((s, i) => (
+        <div
+          key={s.id}
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 0,
+            opacity: i === active ? 0.18 : 0,
+            transition: "opacity 1.4s cubic-bezier(0.16,1,0.3,1)",
+            backgroundImage: `url(${s.bg})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            transform: i === active ? "scale(1.04)" : "scale(1)",
+            willChange: "opacity, transform",
+          }}
+        />
+      ))}
       {/* Interactive canvas background */}
       <canvas
         ref={canvasRef}
