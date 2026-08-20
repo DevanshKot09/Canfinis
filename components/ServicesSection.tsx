@@ -1,18 +1,25 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useReveal, revealStyle } from "./ScrollReveal";
 
-function useInView(threshold = 0.08) {
+function useInViewBidi(threshold = 0.08) {
   const ref = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const hasShown = useRef(false);
   useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setInView(true); observer.disconnect(); } },
-      { threshold }
+      ([entry]) => {
+        if (entry.isIntersecting) { setVisible(true); hasShown.current = true; }
+        else if (hasShown.current) setVisible(false);
+      },
+      { threshold, rootMargin: "0px 0px -60px 0px" }
     );
-    if (ref.current) observer.observe(ref.current);
+    observer.observe(el);
     return () => observer.disconnect();
   }, [threshold]);
-  return { ref, inView };
+  return { ref, visible };
 }
 
 const SERVICES = [
@@ -27,7 +34,7 @@ const SERVICES = [
         <path strokeLinecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
       </svg>
     ),
-    wide: true,
+    wide: false,
   },
   {
     num: "02",
@@ -98,19 +105,20 @@ const SERVICES = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M12 2.25c-4.5 0-8 2-8 6.5s3.5 9.5 8 13c4.5-3.5 8-8.5 8-13s-3.5-6.5-8-6.5Z" />
       </svg>
     ),
-    wide: true,
+    wide: false,
   },
 ];
 
 export default function ServicesSection() {
-  const { ref, inView } = useInView();
+  const { ref: headerRef, visible: headerVisible } = useReveal({ threshold: 0.1, rootMargin: "0px 0px -40px 0px" });
+  const { ref: gridRef, visible: gridVisible } = useInViewBidi(0.04);
 
   return (
     <section
       id="services"
       style={{
         background: "var(--bg-section)",
-        padding: "80px 0 90px",
+        padding: "100px 0 110px",
         overflow: "hidden",
         position: "relative",
       }}
@@ -143,8 +151,14 @@ export default function ServicesSection() {
 
       <div className="container" style={{ position: "relative", zIndex: 1 }}>
         {/* Header */}
-        <div style={{ maxWidth: "680px", marginBottom: "56px" }}>
-          <div className="section-tag" style={{ marginBottom: "20px" }}>
+        <div
+          ref={headerRef as React.RefObject<HTMLDivElement>}
+          style={{ maxWidth: "680px", marginBottom: "64px" }}
+        >
+          <div
+            className="section-tag"
+            style={{ marginBottom: "20px", ...revealStyle(headerVisible, { from: "left", delay: 0 }) }}
+          >
             What We Do
           </div>
           <h2
@@ -156,6 +170,7 @@ export default function ServicesSection() {
               letterSpacing: "-0.03em",
               marginBottom: "20px",
               fontFamily: "var(--font-display)",
+              ...revealStyle(headerVisible, { from: "bottom", delay: 100 }),
             }}
           >
             Our Core{" "}
@@ -177,6 +192,7 @@ export default function ServicesSection() {
               lineHeight: 1.75,
               fontSize: "1.05rem",
               fontFamily: "var(--font)",
+              ...revealStyle(headerVisible, { from: "bottom", delay: 200 }),
             }}
           >
             We are building transformative oncology solutions, bridging the gap between clinical research and real-world solid tumor therapy.
@@ -184,33 +200,22 @@ export default function ServicesSection() {
         </div>
 
         {/* Bento Grid */}
-        <div
-          ref={ref}
-          className="bento-grid"
-        >
+        <div ref={gridRef} className="bento-grid">
           {SERVICES.map((s, i) => (
             <div
               key={i}
               className={`bento-card${s.wide ? " bento-card-lg" : ""}`}
               style={{
-                opacity: inView ? 1 : 0,
-                transform: inView ? "translateY(0)" : "translateY(40px)",
-                transition: `all 0.85s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.1}s`,
+                opacity: gridVisible ? 1 : 0,
+                transform: gridVisible ? "translateY(0)" : "translateY(40px)",
+                transition: `opacity 0.85s cubic-bezier(0.16,1,0.3,1) ${i * 0.08}s, transform 0.85s cubic-bezier(0.16,1,0.3,1) ${i * 0.08}s`,
+                willChange: "opacity, transform",
               }}
             >
-              {/* Number */}
               <div className="bento-num">{s.num}</div>
-
-              {/* Icon */}
               <div className="bento-icon">{s.svg}</div>
-
-              {/* Title */}
               <h3 className="bento-title">{s.title}</h3>
-
-              {/* Subtitle */}
               <p className="bento-sub">{s.subtitle}</p>
-
-              {/* Divider */}
               <div
                 style={{
                   width: "100%",
@@ -221,11 +226,7 @@ export default function ServicesSection() {
                   zIndex: 1,
                 }}
               />
-
-              {/* Description */}
               <p className="bento-desc">{s.desc}</p>
-
-              {/* Arrow */}
               <div
                 style={{
                   marginTop: "28px",

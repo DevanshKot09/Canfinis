@@ -1,49 +1,64 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useReveal, revealStyle } from "./ScrollReveal";
 
-function useInView(threshold = 0.1) {
+function useInViewBidi(threshold = 0.08) {
   const ref = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const hasShown = useRef(false);
   useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setInView(true); observer.disconnect(); } },
-      { threshold }
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          hasShown.current = true;
+        } else if (hasShown.current) {
+          setVisible(false);
+        }
+      },
+      { threshold, rootMargin: "0px 0px -60px 0px" }
     );
-    if (ref.current) observer.observe(ref.current);
+    observer.observe(el);
     return () => observer.disconnect();
   }, [threshold]);
-  return { ref, inView };
+  return { ref, visible };
 }
 
-function AnimatedNumber({ target, suffix = "", duration = 2200 }: { target: number; suffix?: string; duration?: number }) {
+function AnimatedNumber({ target, suffix = "", duration = 2000, trigger }: { target: number; suffix?: string; duration?: number; trigger: boolean }) {
+  const [prevTrigger, setPrevTrigger] = useState(trigger);
   const [count, setCount] = useState(0);
-  const [mounted, setMounted] = useState(false);
-  const { ref, inView } = useInView(0.1);
-  const startedRef = useRef(false);
+
+  // Synchronously reset state during render when trigger changes
+  if (trigger !== prevTrigger) {
+    setPrevTrigger(trigger);
+    setCount(0);
+  }
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted || !inView || startedRef.current) return;
-    startedRef.current = true;
+    if (!trigger) return;
     const startTime = performance.now();
+    let animId: number;
+
     const update = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      // Ease out cubic
-      const eased = 1 - Math.pow(1 - progress, 3);
+      const eased = 1 - Math.pow(1 - progress, 3); // Ease out cubic
       setCount(Math.floor(eased * target));
-      if (progress < 1) requestAnimationFrame(update);
-      else setCount(target);
+      if (progress < 1) {
+        animId = requestAnimationFrame(update);
+      } else {
+        setCount(target);
+      }
     };
-    requestAnimationFrame(update);
-  }, [mounted, inView, target, duration]);
+    animId = requestAnimationFrame(update);
+    return () => cancelAnimationFrame(animId);
+  }, [trigger, target, duration]);
 
   return (
-    <span ref={ref} suppressHydrationWarning>
-      {mounted ? count.toLocaleString() : 0}
+    <span suppressHydrationWarning>
+      {count.toLocaleString()}
       {suffix}
     </span>
   );
@@ -70,7 +85,8 @@ const TICKER_ITEMS = [
 ];
 
 export default function StatsSection() {
-  const { ref, inView } = useInView(0.05);
+  const { ref: headerRef, visible: headerVisible } = useReveal({ threshold: 0.1 });
+  const { ref: gridRef, visible: gridVisible } = useInViewBidi(0.05);
 
   return (
     <>
@@ -88,7 +104,7 @@ export default function StatsSection() {
 
       <section
         style={{
-          padding: "80px 0 90px",
+          padding: "100px 0 110px",
           background: "var(--dark)",
           position: "relative",
           overflow: "hidden",
@@ -99,8 +115,7 @@ export default function StatsSection() {
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage:
-              "radial-gradient(rgba(196,30,58,0.1) 1px, transparent 1px)",
+            backgroundImage: "radial-gradient(rgba(196,30,58,0.1) 1px, transparent 1px)",
             backgroundSize: "40px 40px",
             opacity: 0.5,
           }}
@@ -110,29 +125,27 @@ export default function StatsSection() {
         <div
           style={{
             position: "absolute",
-            top: "-200px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: "800px",
-            height: "600px",
-            borderRadius: "50%",
-            background: "radial-gradient(ellipse, rgba(196,30,58,0.12) 0%, transparent 70%)",
+            top: "-10%",
+            left: "-10%",
+            width: "50%",
+            height: "50%",
+            background: "radial-gradient(circle, rgba(196,30,58,0.08) 0%, transparent 70%)",
             pointerEvents: "none",
           }}
         />
         <div
           style={{
             position: "absolute",
-            bottom: 0,
-            right: 0,
-            width: "400px",
-            height: "400px",
-            background: "radial-gradient(circle, rgba(100,30,150,0.08) 0%, transparent 70%)",
+            bottom: "-10%",
+            right: "-10%",
+            width: "50%",
+            height: "50%",
+            background: "radial-gradient(circle, rgba(196,30,58,0.06) 0%, transparent 70%)",
             pointerEvents: "none",
           }}
         />
 
-        {/* Red glow bottom line */}
+        {/* Bottom border decoration */}
         <div
           style={{
             position: "absolute",
@@ -147,6 +160,7 @@ export default function StatsSection() {
         <div className="container" style={{ position: "relative", zIndex: 1 }}>
           {/* Header */}
           <div
+            ref={headerRef as React.RefObject<HTMLDivElement>}
             style={{
               display: "grid",
               gridTemplateColumns: "1fr 1fr",
@@ -156,7 +170,7 @@ export default function StatsSection() {
             }}
             className="stats-header-grid"
           >
-            <div>
+            <div style={revealStyle(headerVisible, { from: "left", delay: 0 })}>
               <div
                 className="section-tag"
                 style={{ marginBottom: "20px", color: "var(--primary)" }}
@@ -166,27 +180,26 @@ export default function StatsSection() {
               <h2
                 style={{
                   fontSize: "clamp(2rem, 4.5vw, 3.5rem)",
-                  fontWeight: 700,
+                  fontWeight: 300,
                   color: "#fff",
-                  lineHeight: 1.1,
-                  letterSpacing: "-0.03em",
+                  lineHeight: 1.15,
+                  letterSpacing: "-0.02em",
                   fontFamily: "var(--font-display)",
                 }}
               >
-                Powering Science with{" "}
+                Numbers that Define{" "}
                 <span
                   style={{
-                    background: "linear-gradient(135deg, var(--primary) 0%, #ff4d6d 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                    backgroundClip: "text",
+                    display: "block",
+                    fontWeight: 700,
+                    color: "var(--primary)",
                   }}
                 >
                   Vision & Impact
                 </span>
               </h2>
             </div>
-            <div>
+            <div style={revealStyle(headerVisible, { from: "right", delay: 100 })}>
               <p
                 style={{
                   color: "rgba(255,255,255,0.5)",
@@ -196,10 +209,10 @@ export default function StatsSection() {
                   fontFamily: "var(--font)",
                 }}
               >
-                CanFinis is building breakthrough, science-led innovations tackling India's most critical oncology challenges with technology, conviction, and deep clinical insight.
+                CanFinis is building breakthrough, science-led innovations tackling India&apos;s most critical oncology challenges with technology, conviction, and deep clinical insight.
               </p>
               <a
-                href="#about"
+                href="/team"
                 className="btn-primary"
                 style={{ marginTop: "28px", display: "inline-flex" }}
               >
@@ -213,7 +226,7 @@ export default function StatsSection() {
 
           {/* Metric Cards */}
           <div
-            ref={ref}
+            ref={gridRef}
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(3, 1fr)",
@@ -231,10 +244,11 @@ export default function StatsSection() {
                   padding: "40px 36px",
                   position: "relative",
                   overflow: "hidden",
-                  opacity: inView ? 1 : 0,
-                  transform: inView ? "translateY(0)" : "translateY(40px)",
-                  transition: `all 0.85s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.1}s`,
+                  opacity: gridVisible ? 1 : 0,
+                  transform: gridVisible ? "translateY(0)" : "translateY(40px)",
+                  transition: `opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.08}s, transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.08}s`,
                   cursor: "default",
+                  willChange: "opacity, transform",
                 }}
                 className="dark-metric-card"
               >
@@ -268,7 +282,7 @@ export default function StatsSection() {
                   }}
                   className="dark-metric-value"
                 >
-                  <AnimatedNumber target={m.value} suffix={m.suffix} />
+                  <AnimatedNumber target={m.value} suffix={m.suffix} trigger={gridVisible} />
                 </div>
 
                 {/* Label */}
@@ -278,7 +292,7 @@ export default function StatsSection() {
                     fontWeight: 600,
                     letterSpacing: "0.18em",
                     textTransform: "uppercase",
-                    color: "rgba(255,255,255,0.4)",
+                    color: "rgba(255,255,255,0.45)",
                     marginBottom: "8px",
                     fontFamily: "var(--font)",
                   }}

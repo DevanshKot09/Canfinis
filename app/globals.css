@@ -54,18 +54,7 @@ body {
   background-size: 60px 60px;
 }
 
-.grid-bg-lg {
-  background-image:
-    linear-gradient(var(--grid-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
-  background-size: 80px 80px;
-}
 
-/* Dot grid pattern */
-.dot-grid {
-  background-image: radial-gradient(rgba(196,30,58,0.15) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
 
 /* ─── Typography ─── */
 h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); }
@@ -236,12 +225,7 @@ img { max-width: 100%; height: auto; display: block; }
   border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
-.glass-dark {
-  background: rgba(15, 10, 25, 0.6);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.06);
-}
+
 
 /* ─── Metric Card (Shastra-inspired) ─── */
 .metric-grid {
@@ -403,54 +387,7 @@ img { max-width: 100%; height: auto; display: block; }
   grid-column: span 2;
 }
 
-/* ─── DNA Card (Shastra philosophy cards) ─── */
-.dna-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-left: 1px solid var(--border);
-}
-@media (max-width: 900px) {
-  .dna-grid { grid-template-columns: 1fr; }
-}
-.dna-card {
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  padding: 48px 40px;
-  min-height: 440px;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  transition: background 0.3s;
-}
-.dna-card:hover { background: var(--bg-warm); }
-.dna-card::after {
-  content: '';
-  position: absolute;
-  top: 0; left: 0;
-  width: 0; height: 2px;
-  background: var(--primary);
-  transition: width 0.4s ease;
-}
-.dna-card:hover::after { width: 100%; }
-.dna-num {
-  width: 48px; height: 48px;
-  border: 2px solid var(--primary);
-  display: flex; align-items: center; justify-content: center;
-  color: var(--primary);
-  font-size: 1.1rem;
-  font-weight: 500;
-  margin-bottom: 24px;
-  flex-shrink: 0;
-}
-.dna-title { font-size: 2rem; font-weight: 300; color: var(--text); margin-bottom: 8px; line-height: 1.2; }
-.dna-subtitle { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--primary); margin-bottom: 24px; }
-.dna-divider { width: 100%; height: 1px; background: linear-gradient(to right, var(--border), transparent); margin-bottom: 20px; }
-.dna-desc { color: #555; font-weight: 300; font-size: 0.95rem; line-height: 1.75; flex: 1; }
-.dna-dot {
-  display: flex; align-items: center; gap: 8px; margin-top: 28px;
-}
-.dna-dot::before { content: ''; display: block; width: 20px; height: 1px; background: var(--primary); }
-.dna-dot::after { content: ''; display: block; width: 8px; height: 8px; background: var(--primary); border-radius: 0; }
+
 
 /* ─── Announcement bar ─── */
 .announcement-bar {
@@ -559,32 +496,7 @@ img { max-width: 100%; height: auto; display: block; }
 .footer-link { color: #9CA3AF; text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
 .footer-link:hover { color: var(--primary); }
 
-/* ─── Hero ─── */
-.hero-watermark {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: clamp(80px, 20vw, 320px);
-  font-weight: 900;
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-  background: linear-gradient(to bottom, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 60%, transparent 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
 
-/* ─── Slider ─── */
-.hero-slide {
-  position: absolute; inset: 0;
-  transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.hero-slide.active { opacity: 1; }
-.hero-slide.inactive { opacity: 0; pointer-events: none; }
 
 /* ─── Pipeline ─── */
 .pipeline-stage {
@@ -766,30 +678,16 @@ img { max-width: 100%; height: auto; display: block; }
   background: linear-gradient(to right, transparent, var(--border), transparent);
 }
 
-/* ─── Card glow effect on hover ─── */
-.card-glow {
-  transition: box-shadow 0.4s, transform 0.4s;
-}
-.card-glow:hover {
-  box-shadow: 0 20px 60px rgba(196,30,58,0.12), 0 4px 16px rgba(0,0,0,0.08);
-  transform: translateY(-4px);
-}
-
 /* ─── Responsive ─── */
 @media (max-width: 1200px) {
   .bento-grid { grid-template-columns: repeat(2, 1fr); }
   .bento-card-lg { grid-column: span 1; }
 }
-@media (max-width: 1024px) {
-  .dna-grid { grid-template-columns: 1fr 1fr; }
-  .dna-card { min-height: 360px; }
-}
 @media (max-width: 768px) {
   .metric-grid { grid-template-columns: 1fr 1fr; }
-  .dna-grid { grid-template-columns: 1fr; }
-  .hero-watermark { display: none; }
   .bento-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
   .metric-grid { grid-template-columns: 1fr; }
 }
+

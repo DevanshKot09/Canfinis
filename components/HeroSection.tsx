@@ -1,460 +1,597 @@
 "use client";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useReveal } from "./ScrollReveal";
 
-const SLIDES = [
-  {
-    id: 1,
-    tagline: "Cell Therapy · Oncology · Precision Medicine",
-    headline: "Empowering Tomorrow's Health",
-    accent: "with Innovative CAR-T Solutions",
-    subtext:
-      "Pioneering cell therapy that transforms how cancer is treated — targeting solid tumors across India and Southeast Asia.",
-    cta: { label: "Explore Our Science", href: "/about-us" },
-    video: { label: "Watch Overview", href: "https://www.youtube.com/watch?v=c7HS3dBV3SI" },
-    bg: "/iiser-kolkata-lab.png",
-  },
-  {
-    id: 2,
-    tagline: "Tumor Microenvironment · Drug Discovery · CAR-T",
-    headline: "CanFinis CAR-T Platforms",
-    accent: "Preclinical ex vivo Testing Solutions",
-    subtext:
-      "An innovative tumor microenvironment platform testing standard care drugs and novel molecules ex vivo at the preclinical stage.",
-    cta: { label: "Our Pipeline", href: "/canfinis-pipeline" },
-    video: { label: "Watch Overview", href: "https://www.youtube.com/watch?v=c7HS3dBV3SI" },
-    bg: "/cart-cell-therapy.png",
-  },
+const STATS = [
+  { value: 3, suffix: "+", label: "Research Platforms" },
+  { value: 5, suffix: "+", label: "Scientific Team Members" },
+  { value: null, text: "IIT/IISER", label: "Research Pedigree" },
 ];
 
-function useBiotechParticleCanvas(canvasRef: React.RefObject<HTMLCanvasElement | null>) {
+function HeroAnimatedNumber({
+  target,
+  text,
+  suffix = "",
+  trigger,
+}: {
+  target: number | null;
+  text?: string;
+  suffix?: string;
+  trigger: boolean;
+}) {
+  const [prevTrigger, setPrevTrigger] = useState(trigger);
+  const [count, setCount] = useState(0);
+
+  // Reset count during render if trigger goes from true to false
+  if (trigger !== prevTrigger) {
+    setPrevTrigger(trigger);
+    setCount(0);
+  }
+
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
+    if (target === null) return;
+    if (!trigger) return;
+    const startTime = performance.now();
+    const duration = 1800;
     let animId: number;
-    const particles: Array<{
-      x: number; y: number; vx: number; vy: number;
-      r: number; alpha: number; color: string;
-      pulseSpeed: number; pulseAngle: number;
-    }> = [];
 
-    const resize = () => {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    const COLORS = [
-      "rgba(196,30,58,",    // Deep primary red
-      "rgba(230,57,70,",    // Bright light red
-      "rgba(217,119,6,",    // Amber
-      "rgba(209,196,184,",  // Warm sand
-    ];
-    const COUNT = 35; // Muted density to keep it clean
-
-    for (let i = 0; i < COUNT; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.2,
-        vy: (Math.random() - 0.5) * 0.2,
-        r: Math.random() * 3 + 1,
-        alpha: Math.random() * 0.25 + 0.05,
-        color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        pulseSpeed: 0.01 + Math.random() * 0.015,
-        pulseAngle: Math.random() * Math.PI,
-      });
-    }
-
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Light biological connection lines
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 160) {
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(196,30,58,${0.04 * (1 - dist / 160)})`;
-            ctx.lineWidth = 0.5;
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.stroke();
-          }
-        }
+    const update = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+      setCount(Math.floor(eased * target));
+      if (progress < 1) {
+        animId = requestAnimationFrame(update);
+      } else {
+        setCount(target);
       }
-
-      // Draw particles
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.pulseAngle += p.pulseSpeed;
-
-        if (p.x < -10) p.x = canvas.width + 10;
-        if (p.x > canvas.width + 10) p.x = -10;
-        if (p.y < -10) p.y = canvas.height + 10;
-        if (p.y > canvas.height + 10) p.y = -10;
-
-        const scale = 1 + Math.sin(p.pulseAngle) * 0.1;
-        const currentRadius = p.r * scale;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, currentRadius, 0, Math.PI * 2);
-        ctx.fillStyle = `${p.color}${p.alpha})`;
-        ctx.fill();
-      }
-
-      animId = requestAnimationFrame(draw);
     };
-    draw();
+    animId = requestAnimationFrame(update);
+    return () => cancelAnimationFrame(animId);
+  }, [trigger, target]);
 
-    return () => {
-      window.removeEventListener("resize", resize);
-      cancelAnimationFrame(animId);
-    };
-  }, [canvasRef]);
+  if (target === null) {
+    return <span>{text}</span>;
+  }
+
+  return (
+    <span>
+      {count}
+      {suffix}
+    </span>
+  );
 }
 
 export default function HeroSection({ topOffset }: { topOffset: string }) {
-  const [active, setActive] = useState(0);
-  const [loaded, setLoaded] = useState(false);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  useBiotechParticleCanvas(canvasRef);
+  const [mounted, setMounted] = useState(false);
+  const { ref: bottomGridRef, visible: bottomGridVisible } = useReveal({ threshold: 0.05 });
 
   useEffect(() => {
-    setLoaded(true);
+    const t = setTimeout(() => setMounted(true), 60);
+    return () => clearTimeout(t);
   }, []);
-
-  const nextSlide = useCallback(() => {
-    setActive((a) => (a + 1) % SLIDES.length);
-  }, []);
-
-  useEffect(() => {
-    const timer = setInterval(nextSlide, 7000);
-    return () => clearInterval(timer);
-  }, [nextSlide]);
-
-  const slide = SLIDES[active];
 
   return (
     <section
       id="hero"
       style={{
         position: "relative",
-        background: "linear-gradient(155deg, #FFFDF7 0%, #FDF9F0 45%, #F6F1E5 100%)",
+        minHeight: "100vh",
+        background:
+          "linear-gradient(to top, rgba(255,253,247,0.6) 20%, rgba(239,197,177,0.25) 69%, rgba(166,79,0,0.12) 100%)",
         overflow: "hidden",
+        paddingTop: `calc(${topOffset} + 72px)`,
         display: "flex",
         flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "center",
-        paddingTop: `calc(${topOffset} + 80px)`,
-        paddingBottom: "60px",
-        minHeight: "70vh",
       }}
     >
-      {/* Slide background images — cross-fade */}
-      {SLIDES.map((s, i) => (
-        <div
-          key={s.id}
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 0,
-            opacity: i === active ? 0.18 : 0,
-            transition: "opacity 1.4s cubic-bezier(0.16,1,0.3,1)",
-            backgroundImage: `url(${s.bg})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            transform: i === active ? "scale(1.04)" : "scale(1)",
-            willChange: "opacity, transform",
-          }}
-        />
-      ))}
-      {/* Interactive canvas background */}
-      <canvas
-        ref={canvasRef}
+      {/* ── Subtle background image ── */}
+      <div
+        aria-hidden="true"
         style={{
           position: "absolute",
           inset: 0,
-          width: "100%",
-          height: "100%",
-          pointerEvents: "none",
-          zIndex: 1,
+          backgroundImage: "url(/hero-bg-canfinis.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          opacity: 0.12,
+          zIndex: 0,
         }}
       />
 
-      {/* Grid overlay */}
+      {/* ── Red grid overlay ── */}
       <div
+        aria-hidden="true"
         style={{
           position: "absolute",
           inset: 0,
+          opacity: 0.28,
           backgroundImage:
-            "linear-gradient(rgba(196,30,58,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(196,30,58,0.025) 1px, transparent 1px)",
+            "linear-gradient(rgba(196,30,58,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(196,30,58,0.1) 1px, transparent 1px)",
           backgroundSize: "60px 60px",
           zIndex: 1,
         }}
       />
-
-      {/* Giant watermark - CANFINIS + THERAPEUTICS layered */}
+      {/* Side fade to soften grid edges */}
       <div
+        aria-hidden="true"
         style={{
           position: "absolute",
-          top: "50%",
+          inset: 0,
+          background:
+            "linear-gradient(to right, rgba(255,253,247,0.5) 0%, transparent 15%, transparent 85%, rgba(255,253,247,0.5) 100%)",
+          zIndex: 2,
+          pointerEvents: "none",
+        }}
+      />
+      {/* Bottom fade */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 0,
+          background:
+            "linear-gradient(to top, rgba(255,253,247,0.92) 0%, rgba(255,253,247,0.2) 30%, transparent 60%)",
+          zIndex: 2,
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* ── Floating geometric shapes ── */}
+      <div aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none" }}>
+        <div className="hero-shape hero-shape-1" />
+        <div className="hero-shape hero-shape-2" />
+        <div className="hero-shape hero-shape-3" />
+        <div className="hero-shape hero-shape-4" />
+        <div className="hero-shape hero-shape-5" />
+      </div>
+
+      {/* ── Giant CANFINIS watermark ── */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          top: "-2%",
           left: "50%",
-          transform: "translate(-50%, -50%)",
+          transform: "translateX(-50%)",
           pointerEvents: "none",
           userSelect: "none",
-          textAlign: "center",
           zIndex: 2,
-          opacity: loaded ? 1 : 0,
-          transition: "opacity 1.5s ease 0.3s",
+          opacity: mounted ? 1 : 0,
+          transition: "opacity 1.8s ease 0.4s",
           lineHeight: 1,
+          textAlign: "center",
+          whiteSpace: "nowrap",
         }}
       >
         <div
           style={{
-            fontSize: "clamp(70px, 18vw, 240px)",
+            fontSize: "clamp(70px, 18vw, 260px)",
             fontWeight: 900,
-            whiteSpace: "nowrap",
             color: "transparent",
-            WebkitTextStroke: "1.5px rgba(196,30,58,0.12)",
+            WebkitTextStroke: "1.5px rgba(196,30,58,0.1)",
             letterSpacing: "-0.02em",
             lineHeight: 1,
             fontFamily: "var(--font-display)",
+            background:
+              "linear-gradient(to bottom, rgba(196,30,58,0.18) 0%, rgba(196,30,58,0.04) 60%, transparent 100%)",
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
           }}
         >
           CANFINIS
         </div>
         <div
           style={{
-            fontSize: "clamp(18px, 4.5vw, 60px)",
+            fontSize: "clamp(14px, 3.5vw, 52px)",
             fontWeight: 700,
-            whiteSpace: "nowrap",
             color: "transparent",
-            WebkitTextStroke: "1px rgba(196,30,58,0.08)",
-            letterSpacing: "0.55em",
+            WebkitTextStroke: "1px rgba(196,30,58,0.06)",
+            letterSpacing: "0.5em",
             lineHeight: 1,
             fontFamily: "var(--font-display)",
-            marginTop: "-4px",
+            marginTop: "-8px",
           }}
         >
           THERAPEUTICS
         </div>
       </div>
 
-      {/* Ambient glows */}
-      <div style={{ position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none" }}>
-        <div
-          style={{
-            position: "absolute",
-            top: "10%",
-            left: "15%",
-            width: "500px",
-            height: "500px",
-            borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(196,30,58,0.04) 0%, transparent 70%)",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            bottom: "10%",
-            right: "15%",
-            width: "500px",
-            height: "500px",
-            borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(217,119,6,0.03) 0%, transparent 70%)",
-          }}
-        />
-      </div>
-
-      {/* Centered Main Content */}
+      {/* ── CENTER: Main Slogan ── */}
       <div
-        className="container"
         style={{
           position: "relative",
-          zIndex: 20,
+          zIndex: 10,
+          flex: 1,
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
-          textAlign: "center",
-          maxWidth: "880px",
+          justifyContent: "center",
+          minHeight: "55vh",
         }}
       >
-        {/* Tagline Badge */}
-        <div
-          style={{
-            opacity: loaded ? 1 : 0,
-            transform: loaded ? "translateY(0)" : "translateY(12px)",
-            transition: "all 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s",
-            marginBottom: "28px",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "8px",
-            background: "rgba(196,30,58,0.05)",
-            padding: "6px 16px",
-            border: "1px solid rgba(196,30,58,0.1)",
-            borderRadius: "100px",
-          }}
-        >
-          <span
+        <div style={{ textAlign: "center" }}>
+          {/* Slogan */}
+          <h1
             style={{
-              display: "inline-block",
-              width: "6px",
-              height: "6px",
-              borderRadius: "50%",
-              background: "var(--primary)",
-              boxShadow: "0 0 8px var(--primary)",
-            }}
-          />
-          <span
-            style={{
-              fontSize: "0.68rem",
-              fontWeight: 700,
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
               color: "var(--primary)",
-              fontFamily: "var(--font)",
+              fontSize: "clamp(2rem, 5vw, 4rem)",
+              fontWeight: 600,
+              letterSpacing: "clamp(4px, 1vw, 12px)",
+              lineHeight: 1.1,
+              marginTop: "-60px",
+              fontFamily: "var(--font-display)",
             }}
-          >
-            {slide.tagline}
-          </span>
-        </div>
-
-        {/* Headline */}
-        <h1
-          style={{
-            fontSize: "clamp(2.4rem, 5.5vw, 4.8rem)",
-            fontWeight: 800,
-            color: "var(--text)",
-            lineHeight: 1.1,
-            marginBottom: "16px",
-            letterSpacing: "-0.03em",
-            fontFamily: "var(--font-display)",
-            opacity: loaded ? 1 : 0,
-            transform: loaded ? "translateY(0)" : "translateY(24px)",
-            transition: "all 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.2s",
-          }}
-        >
-          {slide.headline}
-        </h1>
-
-        {/* Accent Subheading */}
-        <div
-          style={{
-            opacity: loaded ? 1 : 0,
-            transform: loaded ? "translateY(0)" : "translateY(18px)",
-            transition: "all 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.4s",
-            marginBottom: "28px",
-            fontSize: "clamp(1.1rem, 2vw, 1.5rem)",
-            fontWeight: 500,
-            color: "var(--primary)",
-            fontFamily: "var(--font-display)",
-            letterSpacing: "-0.01em",
-          }}
-        >
-          {slide.accent}
-        </div>
-
-        {/* Subtext */}
-        <p
-          style={{
-            fontSize: "clamp(0.95rem, 1.4vw, 1.1rem)",
-            color: "var(--text-muted)",
-            fontWeight: 400,
-            lineHeight: 1.8,
-            maxWidth: "680px",
-            marginBottom: "40px",
-            opacity: loaded ? 1 : 0,
-            transform: loaded ? "translateY(0)" : "translateY(20px)",
-            transition: "all 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.5s",
-            fontFamily: "var(--font)",
-          }}
-        >
-          {slide.subtext}
-        </p>
-
-        {/* CTAs */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexWrap: "wrap",
-            gap: "16px",
-            opacity: loaded ? 1 : 0,
-            transform: loaded ? "translateY(0)" : "translateY(16px)",
-            transition: "all 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.6s",
-          }}
-        >
-          <a href={slide.cta.href} className="btn-primary">
-            {slide.cta.label}
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M7 17L17 7M17 7H7M17 7v10" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </a>
-          <a
-            href={slide.video.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-outline"
-            style={{ display: "inline-flex", gap: "10px", alignItems: "center" }}
           >
             <span
+              className="hero-word"
               style={{
-                width: "24px",
-                height: "24px",
-                borderRadius: "50%",
-                background: "rgba(196,30,58,0.08)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
+                display: "inline-block",
+                opacity: mounted ? 1 : 0,
+                transform: mounted ? "translateY(0) scale(1)" : "translateY(28px) scale(0.94)",
+                transition: "opacity 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s, transform 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s",
+              }}
+            >
+              PRECISION
+            </span>
+            <span
+              style={{
+                display: "inline-block",
+                margin: "0 clamp(8px, 1.5vw, 20px)",
+                opacity: mounted ? 1 : 0,
+                transform: mounted ? "translateY(0) scale(1)" : "translateY(28px) scale(0.94)",
+                transition: "opacity 0.6s cubic-bezier(0.16,1,0.3,1) 0.22s, transform 0.6s cubic-bezier(0.16,1,0.3,1) 0.22s",
                 color: "var(--primary)",
               }}
             >
-              <svg width="8" height="8" viewBox="0 0 12 12" fill="currentColor">
-                <path d="M2 1l9 5-9 5V1z" />
-              </svg>
+              •
             </span>
-            {slide.video.label}
-          </a>
+            <span
+              style={{
+                display: "inline-block",
+                opacity: mounted ? 1 : 0,
+                transform: mounted ? "translateY(0) scale(1)" : "translateY(28px) scale(0.94)",
+                transition: "opacity 0.6s cubic-bezier(0.16,1,0.3,1) 0.34s, transform 0.6s cubic-bezier(0.16,1,0.3,1) 0.34s",
+              }}
+            >
+              INNOVATION
+            </span>
+            <span
+              style={{
+                display: "inline-block",
+                margin: "0 clamp(8px, 1.5vw, 20px)",
+                opacity: mounted ? 1 : 0,
+                transform: mounted ? "translateY(0) scale(1)" : "translateY(28px) scale(0.94)",
+                transition: "opacity 0.6s cubic-bezier(0.16,1,0.3,1) 0.46s, transform 0.6s cubic-bezier(0.16,1,0.3,1) 0.46s",
+                color: "var(--primary)",
+              }}
+            >
+              •
+            </span>
+            <span
+              style={{
+                display: "inline-block",
+                opacity: mounted ? 1 : 0,
+                transform: mounted ? "translateY(0) scale(1)" : "translateY(28px) scale(0.94)",
+                transition: "opacity 0.6s cubic-bezier(0.16,1,0.3,1) 0.58s, transform 0.6s cubic-bezier(0.16,1,0.3,1) 0.58s",
+              }}
+            >
+              IMPACT
+            </span>
+          </h1>
+
+          {/* Subtitle */}
+          <p
+            style={{
+              marginTop: "22px",
+              color: "#5a5a5a",
+              fontSize: "clamp(0.9rem, 1.5vw, 1.15rem)",
+              fontWeight: 300,
+              letterSpacing: "0.04em",
+              fontFamily: "var(--font)",
+              opacity: mounted ? 1 : 0,
+              transform: mounted ? "translateY(0)" : "translateY(10px)",
+              transition: "opacity 0.8s ease 0.75s, transform 0.8s ease 0.75s",
+            }}
+          >
+            Advancing Cell Therapy for Solid Tumors in India &amp; Southeast Asia
+          </p>
         </div>
       </div>
 
-      {/* Slide Indicators */}
+      {/* ── BOTTOM: Split layout — description + stats ── */}
       <div
+        ref={bottomGridRef as React.RefObject<HTMLDivElement>}
         style={{
-          position: "absolute",
-          bottom: "32px",
-          display: "flex",
-          gap: "8px",
-          zIndex: 20,
+          position: "relative",
+          zIndex: 10,
+          width: "100%",
+          opacity: bottomGridVisible ? 1 : 0,
+          transform: bottomGridVisible ? "translateY(0)" : "translateY(24px)",
+          transition: "opacity 0.9s ease 0.1s, transform 0.9s ease 0.1s",
         }}
       >
-        {SLIDES.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setActive(i)}
-            aria-label={`Slide ${i + 1}`}
-            style={{
-              width: active === i ? "36px" : "8px",
-              height: "4px",
-              borderRadius: "2px",
-              background: active === i ? "var(--primary)" : "rgba(196,30,58,0.2)",
-              border: "none",
-              cursor: "pointer",
-              transition: "all 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
-              padding: 0,
-            }}
-          />
-        ))}
+        <div className="container">
+          <div className="hero-bottom-grid">
+            {/* Left: paragraph + CTA */}
+            <div
+              style={{
+                opacity: bottomGridVisible ? 1 : 0,
+                transform: bottomGridVisible ? "translateX(0)" : "translateX(-20px)",
+                transition: "opacity 1s ease 0.2s, transform 1s ease 0.2s",
+              }}
+            >
+              <p
+                style={{
+                  color: "var(--text-muted)",
+                  fontSize: "clamp(0.85rem, 1.2vw, 1rem)",
+                  lineHeight: 1.8,
+                  marginBottom: "28px",
+                  maxWidth: "480px",
+                  fontFamily: "var(--font)",
+                  fontWeight: 400,
+                }}
+              >
+                At CanFinis, we build state-of-the-art tumor microenvironment platforms to test therapeutics{" "}
+                <em>ex vivo</em> and engineer high-efficacy CAR-T cell therapies — from discovery to clinic, we
+                partner early when science matters most.
+              </p>
+              <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", alignItems: "center" }}>
+                <Link href="/canfinis-pipeline" className="btn-primary">
+                  Our Pipeline
+                  <span style={{ fontSize: "0.8rem" }}>↗</span>
+                </Link>
+                <Link href="/team" className="btn-outline">
+                  Meet the Team
+                </Link>
+              </div>
+            </div>
+
+            {/* Right: stats */}
+            <div
+              style={{
+                opacity: bottomGridVisible ? 1 : 0,
+                transform: bottomGridVisible ? "translateX(0)" : "translateX(20px)",
+                transition: "opacity 1s ease 0.3s, transform 1s ease 0.3s",
+              }}
+            >
+              <div className="hero-stats-row">
+                {STATS.map((stat, i) => (
+                  <div key={i} className="hero-stat-item">
+                    {/* Top decorative line with pip */}
+                    <div className="hero-stat-deco">
+                      <div className="hero-stat-line" />
+                      <div
+                        className="hero-stat-pip"
+                        style={{ animationDelay: `${0.4 + i * 0.15}s` }}
+                      />
+                    </div>
+                    <div className="hero-stat-inner">
+                      <div className="hero-stat-value">
+                        <HeroAnimatedNumber
+                          target={stat.value}
+                          text={stat.text}
+                          suffix={stat.suffix}
+                          trigger={bottomGridVisible}
+                        />
+                      </div>
+                      <div className="hero-stat-label">{stat.label}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom padding */}
+        <div style={{ height: "clamp(28px, 4vw, 56px)" }} />
       </div>
+
+      {/* ── Scroll indicator ── */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          bottom: "28px",
+          left: "50%",
+          transform: "translateX(-50%)",
+          zIndex: 10,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "6px",
+          opacity: mounted ? 0.55 : 0,
+          transition: "opacity 1s ease 1.5s",
+        }}
+      >
+        <span
+          style={{
+            fontSize: "0.6rem",
+            fontWeight: 600,
+            letterSpacing: "0.25em",
+            textTransform: "uppercase",
+            color: "var(--text-muted)",
+            fontFamily: "var(--font)",
+          }}
+        >
+          Scroll
+        </span>
+        <div
+          style={{
+            width: "1px",
+            height: "36px",
+            background: "var(--primary)",
+            opacity: 0.5,
+            animation: "heroScrollLine 2s ease-in-out infinite",
+          }}
+        />
+      </div>
+
+      {/* ── Component-scoped styles ── */}
+      <style>{`
+        /* Floating shapes */
+        .hero-shape {
+          position: absolute;
+          border-radius: 50%;
+          border: 1px solid;
+          animation: heroPulse 4s ease-in-out infinite;
+        }
+        .hero-shape-1 {
+          top: 22%;
+          left: 22%;
+          width: 120px; height: 120px;
+          border-color: rgba(196,30,58,0.2);
+          animation-delay: 0s;
+        }
+        .hero-shape-2 {
+          bottom: 28%;
+          right: 22%;
+          width: 90px; height: 90px;
+          border-color: rgba(230,100,60,0.25);
+          animation-delay: 1.2s;
+        }
+        .hero-shape-3 {
+          top: 45%;
+          right: 30%;
+          width: 60px; height: 60px;
+          border-color: rgba(255,200,120,0.3);
+          animation-delay: 2s;
+        }
+        .hero-shape-4 {
+          top: 30%;
+          right: 18%;
+          width: 80px; height: 80px;
+          border-color: rgba(196,30,58,0.15);
+          border-radius: 0;
+          transform: rotate(45deg);
+          animation-delay: 0.6s;
+        }
+        .hero-shape-5 {
+          bottom: 35%;
+          left: 18%;
+          width: 50px; height: 50px;
+          border-color: rgba(230,100,60,0.2);
+          border-radius: 0;
+          transform: rotate(12deg);
+          animation-delay: 1.8s;
+        }
+
+        @keyframes heroPulse {
+          0%, 100% { opacity: 0.6; transform: scale(1); }
+          50% { opacity: 1; transform: scale(1.06); }
+        }
+        .hero-shape-4 {
+          animation-name: heroPulseSquare;
+        }
+        .hero-shape-5 {
+          animation-name: heroPulseSquare;
+        }
+        @keyframes heroPulseSquare {
+          0%, 100% { opacity: 0.5; transform: rotate(45deg) scale(1); }
+          50% { opacity: 0.9; transform: rotate(45deg) scale(1.08); }
+        }
+
+        /* Scroll indicator */
+        @keyframes heroScrollLine {
+          0% { transform: scaleY(0); transform-origin: top; }
+          50% { transform: scaleY(1); transform-origin: top; }
+          51% { transform: scaleY(1); transform-origin: bottom; }
+          100% { transform: scaleY(0); transform-origin: bottom; }
+        }
+
+        /* Bottom grid */
+        .hero-bottom-grid {
+          display: grid;
+          grid-template-columns: 1.1fr 0.9fr;
+          gap: 48px;
+          align-items: end;
+          padding-bottom: 0;
+          border-top: 1px solid rgba(196,30,58,0.12);
+          padding-top: clamp(24px, 3vw, 48px);
+        }
+
+        /* Stats row */
+        .hero-stats-row {
+          display: flex;
+          gap: clamp(20px, 3vw, 48px);
+          align-items: flex-start;
+          justify-content: flex-start;
+        }
+        .hero-stat-item {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          flex: 1;
+        }
+        .hero-stat-deco {
+          position: relative;
+          width: 56px;
+          height: 1px;
+          background: rgba(180,160,150,0.4);
+          margin-bottom: 16px;
+        }
+        .hero-stat-pip {
+          position: absolute;
+          top: -4px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 14px; height: 8px;
+          background: rgba(196,30,58,0.4);
+          border-radius: 14px 14px 0 0;
+          opacity: 0;
+          animation: heroStatPip 0.5s ease forwards;
+        }
+        @keyframes heroStatPip {
+          to { opacity: 1; }
+        }
+        .hero-stat-inner { text-align: center; }
+        .hero-stat-value {
+          font-size: clamp(1.4rem, 3vw, 2.6rem);
+          font-weight: 300;
+          color: var(--text);
+          line-height: 1;
+          margin-bottom: 6px;
+          font-family: var(--font-display);
+          letter-spacing: -0.02em;
+          transition: color 0.3s;
+        }
+        .hero-stat-item:hover .hero-stat-value { color: var(--primary); }
+        .hero-stat-label {
+          font-size: clamp(0.6rem, 0.9vw, 0.72rem);
+          font-weight: 500;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: var(--text-muted);
+          white-space: nowrap;
+          font-family: var(--font);
+          transition: color 0.3s;
+        }
+        .hero-stat-item:hover .hero-stat-label { color: var(--text); }
+        .hero-stat-item {
+          cursor: default;
+          transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+        }
+        .hero-stat-item:hover { transform: scale(1.06); }
+
+        /* Responsive */
+        @media (max-width: 820px) {
+          .hero-bottom-grid {
+            grid-template-columns: 1fr;
+            gap: 32px;
+          }
+          .hero-stats-row {
+            justify-content: flex-start;
+          }
+        }
+        @media (max-width: 500px) {
+          .hero-stats-row {
+            flex-wrap: wrap;
+            gap: 24px;
+          }
+          .hero-stat-item { flex: 0 0 40%; }
+        }
+      `}</style>
     </section>
   );
 }

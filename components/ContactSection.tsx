@@ -102,7 +102,7 @@ export default function ContactSection() {
               fontFamily: "var(--font-display)",
             }}
           >
-            Let's{" "}
+            Let&apos;s{" "}
             <span
               style={{
                 background: "linear-gradient(135deg, var(--primary) 0%, #ff4d6d 100%)",
@@ -125,7 +125,7 @@ export default function ContactSection() {
               fontFamily: "var(--font)",
             }}
           >
-            Interested in collaboration, partnerships, or learning more about our research? We'd love to hear from you.
+            Interested in collaboration, partnerships, or learning more about our research? We&apos;d love to hear from you.
           </p>
         </div>
 
@@ -256,7 +256,7 @@ export default function ContactSection() {
               >
                 <div style={{ fontSize: "2.5rem", marginBottom: "12px" }}>✅</div>
                 <h3 style={{ fontWeight: 600, color: "#059669", marginBottom: "8px" }}>Message Sent!</h3>
-                <p style={{ color: "var(--text-muted)", fontWeight: 300 }}>We'll get back to you within 1-2 business days.</p>
+                <p style={{ color: "var(--text-muted)", fontWeight: 300 }}>We&apos;ll get back to you within 1-2 business days.</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit}>

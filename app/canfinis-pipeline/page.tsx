@@ -13,7 +13,7 @@ export default function CanfinisPipelinePage() {
   const TABLE_DATA = [
     {
       product: "CF-003",
-      desc: "CAR-Ts for Metastatic Gastric Cancers",
+      desc: "Metastatic Gastric Cancers",
       y2026: "Manufacturing & Phase I",
       y2027: "Phase II",
       y2028: "Approval",
@@ -22,7 +22,7 @@ export default function CanfinisPipelinePage() {
     },
     {
       product: "CF-005",
-      desc: "CAR-Ts for Primary Gastric Cancers",
+      desc: "Primary Gastric Cancers",
       y2026: "Preclinical Stage",
       y2027: "Manufacturing",
       y2028: "Phase I & Phase IIa",
@@ -31,7 +31,7 @@ export default function CanfinisPipelinePage() {
     },
     {
       product: "CF-007",
-      desc: "CAR-Ts for other metastatic cancer in the peritoneal cavity",
+      desc: "Metastatic Cancer in the Peritoneal Cavity",
       y2026: "Early Preclinical",
       y2027: "Preclinical Validation",
       y2028: "Manufacturing Setup",
@@ -40,7 +40,7 @@ export default function CanfinisPipelinePage() {
     },
     {
       product: "CF-009",
-      desc: "CAR-Ts for Mesothelioma & Lung cancer",
+      desc: "Mesothelioma & Lung Cancer",
       y2026: "Target Selection",
       y2027: "Discovery & Lead IDs",
       y2028: "Preclinical POC",
@@ -49,7 +49,7 @@ export default function CanfinisPipelinePage() {
     },
     {
       product: "CF-011",
-      desc: "CAR-Ts for Metastatic Prostate cancer",
+      desc: "Metastatic Prostate Cancer",
       y2026: "Target Selection",
       y2027: "Discovery & Lead IDs",
       y2028: "Preclinical POC",
@@ -187,107 +187,263 @@ export default function CanfinisPipelinePage() {
         </div>
       </section>
 
-      {/* 2. Timeline Grid Table */}
-      <section style={{ padding: "60px 0 80px", background: "var(--bg-section)" }}>
+      {/* 2. Development Timeline */}
+      <section style={{ padding: "80px 0 100px", background: "var(--bg-section)" }}>
         <div className="container">
-          <div style={{ textAlign: "center", maxWidth: "600px", margin: "0 auto 48px" }}>
+          <div style={{ textAlign: "center", maxWidth: "640px", margin: "0 auto 60px" }}>
             <div className="section-tag" style={{ justifyContent: "center", marginBottom: "16px" }}>
               Development Timeline
             </div>
             <h3
               style={{
-                fontSize: "2rem",
+                fontSize: "clamp(2rem, 4vw, 2.6rem)",
                 fontWeight: 700,
                 color: "var(--text)",
                 fontFamily: "var(--font-display)",
-                letterSpacing: "-0.01em",
+                letterSpacing: "-0.02em",
                 margin: 0,
               }}
             >
               Therapeutics Launch Schedule
             </h3>
-            <p style={{ color: "var(--text-muted)", marginTop: "12px", fontSize: "0.95rem" }}>
-              Our projected clinical progression phases from preclinical target selection to final approval phase.
+            <p style={{ color: "var(--text-muted)", marginTop: "14px", fontSize: "0.95rem", lineHeight: 1.7 }}>
+              Our projected clinical progression phases from preclinical target selection to final approval.
             </p>
           </div>
 
+          {/* Year Header Bar */}
           <div
             style={{
-              overflowX: "auto",
-              border: "1px solid var(--border)",
-              background: "#fff",
-              borderRadius: "4px",
-              boxShadow: "var(--shadow-sm)",
+              display: "grid",
+              gridTemplateColumns: "280px 1fr",
+              gap: "0",
+              marginBottom: "12px",
+              paddingLeft: "0",
             }}
+            className="tl-header-row"
           >
-            <table
+            <div />
+            <div
               style={{
-                width: "100%",
-                borderCollapse: "collapse",
-                textAlign: "left",
-                fontFamily: "var(--font)",
-                fontSize: "0.9rem",
+                display: "grid",
+                gridTemplateColumns: "repeat(4, 1fr)",
+                paddingLeft: "16px",
               }}
+              className="tl-year-labels"
             >
-              <thead>
-                <tr
+              {["2026", "2027", "2028", "2029"].map((yr) => (
+                <div
+                  key={yr}
                   style={{
-                    background: "var(--dark)",
-                    borderBottom: "1px solid var(--border)",
+                    textAlign: "center",
+                    fontSize: "0.72rem",
+                    fontWeight: 700,
+                    letterSpacing: "0.14em",
+                    color: "var(--text-light)",
+                    textTransform: "uppercase",
+                    fontFamily: "var(--font)",
+                    paddingBottom: "8px",
                   }}
                 >
-                  <th style={{ padding: "20px 24px", color: "#fff", fontWeight: 600 }}>PRODUCT</th>
-                  <th style={{ padding: "20px 24px", color: "#fff", fontWeight: 600 }}>DESCRIPTION &amp; INDICATION</th>
-                  <th style={{ padding: "20px 24px", color: "#fff", fontWeight: 600, textAlign: "center" }}>2026</th>
-                  <th style={{ padding: "20px 24px", color: "#fff", fontWeight: 600, textAlign: "center" }}>2027</th>
-                  <th style={{ padding: "20px 24px", color: "#fff", fontWeight: 600, textAlign: "center" }}>2028</th>
-                  <th style={{ padding: "20px 24px", color: "#fff", fontWeight: 600, textAlign: "center" }}>2029</th>
-                </tr>
-              </thead>
-              <tbody>
-                {TABLE_DATA.map((row, idx) => (
-                  <tr
-                    key={row.product}
+                  {yr}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+            {TABLE_DATA.map((row) => {
+              const getTheme = (phaseText: string) => {
+                const text = phaseText.toLowerCase();
+                if (text.includes("commercial") || text.includes("approval")) {
+                  return { bg: "rgba(5,150,105,0.10)", color: "#059669", border: "rgba(5,150,105,0.25)", ring: "rgba(5,150,105,0.3)" };
+                }
+                if (text.includes("phase i") || text.includes("phase ii") || text.includes("launch")) {
+                  return { bg: "rgba(196,30,58,0.08)", color: "var(--primary)", border: "rgba(196,30,58,0.22)", ring: "rgba(196,30,58,0.25)" };
+                }
+                if (text.includes("preclinical") || text.includes("manufacturing") || text.includes("validation") || text.includes("early")) {
+                  return { bg: "rgba(217,119,6,0.09)", color: "#d97706", border: "rgba(217,119,6,0.25)", ring: "rgba(217,119,6,0.28)" };
+                }
+                return { bg: "rgba(107,114,128,0.07)", color: "#6b7280", border: "rgba(107,114,128,0.2)", ring: "rgba(107,114,128,0.2)" };
+              };
+
+              const phases = [
+                { year: "2026", label: row.y2026 },
+                { year: "2027", label: row.y2027 },
+                { year: "2028", label: row.y2028 },
+                { year: "2029", label: row.y2029 },
+              ];
+
+              // Determine card accent from first phase
+              const accentTheme = getTheme(row.y2026);
+
+              return (
+                <div
+                  key={row.product}
+                  style={{
+                    background: "#ffffff",
+                    border: "1px solid var(--border)",
+                    borderRadius: "16px",
+                    boxShadow: "0 2px 16px rgba(0,0,0,0.05)",
+                    padding: "28px 32px",
+                    display: "grid",
+                    gridTemplateColumns: "280px 1fr",
+                    gap: "0",
+                    alignItems: "center",
+                    position: "relative",
+                    overflow: "hidden",
+                    transition: "box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease",
+                  }}
+                  className="pipeline-card-item"
+                >
+                  {/* Accent left strip */}
+                  <div
                     style={{
-                      borderBottom: "1px solid var(--border)",
-                      background: idx % 2 === 0 ? "rgba(0,0,0,0.01)" : "#ffffff",
-                      transition: "background 0.25s",
+                      position: "absolute",
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: "4px",
+                      background: row.isPrimary
+                        ? "linear-gradient(180deg, var(--primary), #ff4d6d)"
+                        : `linear-gradient(180deg, ${accentTheme.color}, ${accentTheme.color}88)`,
+                      borderRadius: "16px 0 0 16px",
                     }}
-                    className="table-row-hover"
-                  >
-                    <td style={{ padding: "22px 24px", fontWeight: 700, color: "var(--primary)" }}>
+                  />
+
+                  {/* Left panel: Product & Indication */}
+                  <div style={{ paddingLeft: "20px", borderRight: "1px solid var(--border)", paddingRight: "32px" }}>
+                    <div
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "6px",
+                        padding: "4px 12px",
+                        background: "rgba(196,30,58,0.06)",
+                        color: "var(--primary)",
+                        borderRadius: "100px",
+                        fontWeight: 700,
+                        fontSize: "0.75rem",
+                        fontFamily: "var(--font)",
+                        letterSpacing: "0.08em",
+                        marginBottom: "10px",
+                        border: "1px solid rgba(196,30,58,0.15)",
+                      }}
+                    >
+                      {row.isPrimary && (
+                        <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--primary)", display: "inline-block" }} />
+                      )}
                       {row.product}
-                    </td>
-                    <td style={{ padding: "22px 24px", color: "var(--text)", fontWeight: 500 }}>
+                    </div>
+                    <h4
+                      style={{
+                        fontSize: "1rem",
+                        fontWeight: 600,
+                        color: "var(--text)",
+                        lineHeight: 1.45,
+                        fontFamily: "var(--font-display)",
+                        margin: 0,
+                      }}
+                    >
                       {row.desc}
-                    </td>
-                    <td style={{ padding: "22px 24px", textAlign: "center" }}>
-                      <span className={`phase-badge ${row.y2026.toLowerCase().replace(/\s+/g, "-")}`}>
-                        {row.y2026}
-                      </span>
-                    </td>
-                    <td style={{ padding: "22px 24px", textAlign: "center" }}>
-                      <span className={`phase-badge ${row.y2027.toLowerCase().replace(/\s+/g, "-")}`}>
-                        {row.y2027}
-                      </span>
-                    </td>
-                    <td style={{ padding: "22px 24px", textAlign: "center" }}>
-                      <span className={`phase-badge ${row.y2028.toLowerCase().replace(/\s+/g, "-")}`}>
-                        {row.y2028}
-                      </span>
-                    </td>
-                    <td style={{ padding: "22px 24px", textAlign: "center" }}>
-                      <span className={`phase-badge ${row.y2029.toLowerCase().replace(/\s+/g, "-")}`}>
-                        {row.y2029}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </h4>
+                  </div>
+
+                  {/* Right panel: Timeline nodes */}
+                  <div style={{ position: "relative", paddingLeft: "16px" }}>
+                    {/* Horizontal connector line */}
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "26px",
+                        left: "calc(16px + 12.5%)",
+                        right: "12.5%",
+                        height: "2px",
+                        background: "linear-gradient(90deg, var(--border) 0%, var(--border) 100%)",
+                        zIndex: 0,
+                      }}
+                      className="pipeline-line-connector"
+                    />
+
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(4, 1fr)",
+                        position: "relative",
+                        zIndex: 1,
+                      }}
+                      className="pipeline-card-steps"
+                    >
+                      {phases.map((p, pIdx) => {
+                        const theme = getTheme(p.label);
+                        const isLast = pIdx === phases.length - 1;
+                        return (
+                          <div
+                            key={p.year}
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              alignItems: "center",
+                              textAlign: "center",
+                              gap: "12px",
+                            }}
+                          >
+                            {/* Year Node Bubble */}
+                            <div
+                              style={{
+                                width: "52px",
+                                height: "52px",
+                                borderRadius: "50%",
+                                background: isLast ? theme.color : "#fff",
+                                border: `2.5px solid ${theme.color}`,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: isLast ? "#fff" : "#1a1a1a",
+                                fontSize: "0.82rem",
+                                fontWeight: 800,
+                                fontFamily: "var(--font)",
+                                boxShadow: isLast ? `0 4px 16px ${theme.ring}` : "0 2px 8px rgba(0,0,0,0.07)",
+                                transition: "all 0.3s ease",
+                                letterSpacing: "-0.02em",
+                              }}
+                              className="pipeline-year-node"
+                            >
+                              {p.year}
+                            </div>
+                            {/* Status pill label */}
+                            <span
+                              style={{
+                                display: "inline-block",
+                                padding: "5px 12px",
+                                background: theme.bg,
+                                color: theme.color,
+                                border: `1.5px solid ${theme.border}`,
+                                borderRadius: "100px",
+                                fontSize: "0.65rem",
+                                fontWeight: 800,
+                                textTransform: "uppercase",
+                                letterSpacing: "0.04em",
+                                lineHeight: 1.4,
+                                maxWidth: "110px",
+                                wordBreak: "break-word",
+                                textAlign: "center",
+                              }}
+                            >
+                              {p.label}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
+
 
       {/* 3. Interactive Dashboard Section */}
       <PipelineSection />
@@ -301,57 +457,49 @@ export default function CanfinisPipelinePage() {
         .pipeline-img-hover:hover {
           transform: scale(1.04);
         }
-        .phase-badge {
-          display: inline-block;
-          padding: 6px 12px;
-          border-radius: 100px;
-          font-size: 0.72rem;
-          font-weight: 700;
-          letter-spacing: 0.02em;
-          text-transform: uppercase;
+        
+        /* Premium Pipeline Card Styles */
+        .pipeline-card-item:hover {
+          transform: translateY(-3px);
+          border-color: rgba(196,30,58,0.2) !important;
+          box-shadow: 0 12px 36px rgba(0,0,0,0.10) !important;
         }
-        /* Color themes for pipeline schedule stages */
-        .phase-badge.manufacturing-&-phase-i,
-        .phase-badge.manufacturing-setup {
-          background: rgba(196,30,58,0.08);
-          color: var(--primary);
-          border: 1px solid rgba(196,30,58,0.18);
+        .pipeline-card-item:hover .pipeline-year-node {
+          transform: scale(1.1);
         }
-        .phase-badge.phase-ii,
-        .phase-badge.phase-iib-study,
-        .phase-badge.phase-i-&-phase-iia {
-          background: rgba(217,119,6,0.08);
-          color: #d97706;
-          border: 1px solid rgba(217,119,6,0.18);
+
+        /* Timeline header responsive hide */
+        @media (max-width: 991px) {
+          .tl-header-row { display: none !important; }
+          .pipeline-card-item {
+            grid-template-columns: 1fr !important;
+          }
+          .pipeline-card-item > div:first-of-type {
+            border-right: none !important;
+            border-bottom: 1px solid var(--border);
+            padding-right: 0 !important;
+            padding-bottom: 20px;
+          }
+          .pipeline-card-item > div:last-of-type {
+            padding-left: 0 !important;
+          }
         }
-        .phase-badge.approval,
-        .phase-badge.commercial {
-          background: rgba(5,150,105,0.08);
-          color: #059669;
-          border: 1px solid rgba(5,150,105,0.18);
+        
+        @media (max-width: 600px) {
+          .pipeline-line-connector {
+            display: none !important;
+          }
+          .pipeline-card-steps {
+            grid-template-columns: 1fr 1fr !important;
+            gap: 16px !important;
+          }
+          .pipeline-card-steps .pipeline-year-node {
+            width: 44px !important;
+            height: 44px !important;
+            font-size: 0.78rem !important;
+          }
         }
-        .phase-badge.preclinical-stage,
-        .phase-badge.preclinical-validation {
-          background: rgba(30,58,138,0.08);
-          color: #1e3a8a;
-          border: 1px solid rgba(30,58,138,0.18);
-        }
-        .phase-badge.early-preclinical,
-        .phase-badge.preclinical-poc {
-          background: rgba(109,40,217,0.08);
-          color: #6d28d9;
-          border: 1px solid rgba(109,40,217,0.18);
-        }
-        .phase-badge.target-selection,
-        .phase-badge.discovery-&-lead-ids,
-        .phase-badge.ind-enabling-studies {
-          background: rgba(107,114,128,0.08);
-          color: #4b5563;
-          border: 1px solid rgba(107,114,128,0.18);
-        }
-        .table-row-hover:hover {
-          background: rgba(196,30,58,0.025) !important;
-        }
+
         @media (max-width: 900px) {
           .pipeline-intro-grid {
             grid-template-columns: 1fr !important;

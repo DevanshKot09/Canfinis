@@ -5,9 +5,7 @@ export default function Footer() {
 
   const links = {
     "Company": [
-      { label: "About Us", href: "/about-us" },
-      { label: "Our Journey", href: "/our-journey" },
-      { label: "Our Team", href: "/about-us#team" },
+      { label: "Team", href: "/team" },
       { label: "Careers", href: "/careers" },
     ],
     "Research": [

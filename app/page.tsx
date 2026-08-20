@@ -8,10 +8,16 @@ import ServicesSection from "@/components/ServicesSection";
 import PipelineSection from "@/components/PipelineSection";
 import StatsSection from "@/components/StatsSection";
 import Footer from "@/components/Footer";
+import { useReveal, revealStyle } from "@/components/ScrollReveal";
 
 export default function Home() {
   const [announcementVisible, setAnnouncementVisible] = useState(false);
   const topOffset = announcementVisible ? "40px" : "0px";
+
+  // Bidirectional reveal references for home page sections
+  const { ref: brandStoryHeaderRef, visible: brandStoryHeaderVisible } = useReveal({ threshold: 0.08 });
+  const { ref: brandStoryImgRef, visible: brandStoryImgVisible } = useReveal({ threshold: 0.1 });
+  const { ref: bottomCtaRef, visible: bottomCtaVisible } = useReveal({ threshold: 0.1 });
 
   return (
     <main style={{ overflowX: "hidden", background: "var(--bg)" }}>
@@ -19,8 +25,8 @@ export default function Home() {
       <Navbar announcementVisible={announcementVisible} />
       <HeroSection topOffset={topOffset} />
 
-      {/* 1. Concise Brand Story Teaser (replaces long AboutSection on Home) */}
-      <section style={{ padding: "100px 0", borderBottom: "1px solid var(--border)", position: "relative" }}>
+      {/* 1. Concise Brand Story Teaser */}
+      <section style={{ padding: "120px 0", borderBottom: "1px solid var(--border)", position: "relative" }}>
         <div className="container">
           <div
             style={{
@@ -31,8 +37,14 @@ export default function Home() {
             }}
             className="home-about-teaser-grid"
           >
-            <div>
-              <div className="section-tag" style={{ marginBottom: "20px" }}>
+            <div ref={brandStoryHeaderRef as React.RefObject<HTMLDivElement>}>
+              <div 
+                className="section-tag" 
+                style={{ 
+                  marginBottom: "20px", 
+                  ...revealStyle(brandStoryHeaderVisible, { from: "left", delay: 0 }) 
+                }}
+              >
                 Pioneering Cell Therapy
               </div>
               <h2
@@ -44,6 +56,7 @@ export default function Home() {
                   letterSpacing: "-0.03em",
                   fontFamily: "var(--font-display)",
                   marginBottom: "24px",
+                  ...revealStyle(brandStoryHeaderVisible, { from: "bottom", delay: 100 })
                 }}
               >
                 Ex Vivo Platforms &amp;{" "}
@@ -57,23 +70,34 @@ export default function Home() {
                   marginBottom: "28px",
                   fontFamily: "var(--font)",
                   textAlign: "justify",
+                  ...revealStyle(brandStoryHeaderVisible, { from: "bottom", delay: 200 })
                 }}
               >
                 CanFinis Therapeutics is a life sciences start-up based in Kolkata, founded by globally leading technology experts, entrepreneurs, and clinicians. We build state-of-the-art tumor microenvironment platforms to test therapeutics ex vivo and engineer high-efficacy cell therapies targeting solid tumors.
               </p>
-              <div style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
-                <Link href="/about-us" className="btn-primary">
+              <div 
+                style={{ 
+                  display: "flex", 
+                  gap: "16px", 
+                  flexWrap: "wrap",
+                  ...revealStyle(brandStoryHeaderVisible, { from: "bottom", delay: 300 })
+                }}
+              >
+                <Link href="/team" className="btn-primary">
                   Our Scientific Team
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path d="M7 17L17 7M17 7H7M17 7v10" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </Link>
-                <Link href="/our-journey" className="btn-outline">
-                  Our Corporate Journey
-                </Link>
               </div>
             </div>
-            <div style={{ position: "relative" }}>
+            <div 
+              ref={brandStoryImgRef as React.RefObject<HTMLDivElement>}
+              style={{ 
+                position: "relative",
+                ...revealStyle(brandStoryImgVisible, { from: "right", delay: 100 })
+              }}
+            >
               {/* Lab photo card */}
               <div
                 style={{
@@ -194,8 +218,8 @@ export default function Home() {
       {/* 4. Core Metrics Stats Strip */}
       <StatsSection />
 
-      {/* 5. Clean Bottom CTA Strip (replaces long form on Homepage) */}
-      <section style={{ padding: "100px 0", background: "var(--bg-section)", textAlign: "center", borderTop: "1px solid var(--border)", position: "relative" }}>
+      {/* 5. Clean Bottom CTA Strip */}
+      <section style={{ padding: "120px 0", background: "var(--bg-section)", textAlign: "center", borderTop: "1px solid var(--border)", position: "relative" }}>
         {/* BG pattern */}
         <div
           style={{
@@ -208,42 +232,64 @@ export default function Home() {
           }}
         />
         <div className="container" style={{ position: "relative", zIndex: 2 }}>
-          <div className="section-tag" style={{ justifyContent: "center", marginBottom: "20px" }}>
-            Collaboration
-          </div>
-          <h2
-            style={{
-              fontSize: "clamp(2rem, 4vw, 3rem)",
-              fontWeight: 700,
-              color: "var(--text)",
-              fontFamily: "var(--font-display)",
-              letterSpacing: "-0.02em",
-              marginBottom: "16px",
-            }}
+          <div 
+            ref={bottomCtaRef as React.RefObject<HTMLDivElement>}
+            style={{ display: "flex", flexDirection: "column", alignItems: "center" }}
           >
-            Poised for Preclinical &amp; Clinical Impact
-          </h2>
-          <p
-            style={{
-              fontSize: "1.05rem",
-              color: "var(--text-muted)",
-              lineHeight: 1.75,
-              maxWidth: "600px",
-              margin: "0 auto 36px",
-            }}
-          >
-            We are actively seeking strategic partnerships to develop and validate novel therapeutics. Let's discuss clinical trials, target screening, and drug testing.
-          </p>
-          <div style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/contact-us" className="btn-primary" style={{ padding: "14px 36px" }}>
-              Contact Our Team
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="M7 17L17 7M17 7H7M17 7v10" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </Link>
-            <Link href="/canfinis-pipeline" className="btn-outline" style={{ padding: "14px 36px" }}>
-              Explore Our Pipeline
-            </Link>
+            <div 
+              className="section-tag" 
+              style={{ 
+                justifyContent: "center", 
+                marginBottom: "20px",
+                ...revealStyle(bottomCtaVisible, { from: "scale", delay: 0 })
+              }}
+            >
+              Collaboration
+            </div>
+            <h2
+              style={{
+                fontSize: "clamp(2rem, 4vw, 3rem)",
+                fontWeight: 700,
+                color: "var(--text)",
+                fontFamily: "var(--font-display)",
+                letterSpacing: "-0.02em",
+                marginBottom: "16px",
+                ...revealStyle(bottomCtaVisible, { from: "bottom", delay: 100 })
+              }}
+            >
+              Poised for Preclinical &amp; Clinical Impact
+            </h2>
+            <p
+              style={{
+                fontSize: "1.05rem",
+                color: "var(--text-muted)",
+                lineHeight: 1.75,
+                maxWidth: "600px",
+                margin: "0 auto 36px",
+                ...revealStyle(bottomCtaVisible, { from: "bottom", delay: 200 })
+              }}
+            >
+              We are actively seeking strategic partnerships to develop and validate novel therapeutics. Let&apos;s discuss clinical trials, target screening, and drug testing.
+            </p>
+            <div 
+              style={{ 
+                display: "flex", 
+                gap: "16px", 
+                justifyContent: "center", 
+                flexWrap: "wrap",
+                ...revealStyle(bottomCtaVisible, { from: "bottom", delay: 300 })
+              }}
+            >
+              <Link href="/contact-us" className="btn-primary" style={{ padding: "14px 36px" }}>
+                Contact Our Team
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <path d="M7 17L17 7M17 7H7M17 7v10" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </Link>
+              <Link href="/canfinis-pipeline" className="btn-outline" style={{ padding: "14px 36px" }}>
+                Explore Our Pipeline
+              </Link>
+            </div>
           </div>
         </div>
       </section>

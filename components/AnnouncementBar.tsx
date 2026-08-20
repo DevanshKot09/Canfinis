@@ -79,7 +79,7 @@ export default function AnnouncementBar({
         </span>
 
         <a
-          href="#about"
+          href="/team"
           style={{
             padding: "4px 14px",
             background: "#fff",

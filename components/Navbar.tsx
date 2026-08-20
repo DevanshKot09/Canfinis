@@ -1,17 +1,17 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
-const NAV_LINKS = [
+interface NavLink {
+  label: string;
+  href: string;
+  children?: Array<{ label: string; href: string }>;
+}
+
+const NAV_LINKS: NavLink[] = [
   { label: "Home", href: "/" },
-  {
-    label: "About",
-    href: "/about-us",
-    children: [
-      { label: "About Us", href: "/about-us" },
-      { label: "Our Journey", href: "/our-journey" },
-    ],
-  },
+  { label: "Team", href: "/team" },
   { label: "Canfinis Pipeline", href: "/canfinis-pipeline" },
   { label: "Careers", href: "/careers" },
   { label: "Events & News", href: "/events" },
@@ -21,6 +21,7 @@ const NAV_LINKS = [
 export default function Navbar({ announcementVisible }: { announcementVisible: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
@@ -29,12 +30,14 @@ export default function Navbar({ announcementVisible }: { announcementVisible: b
   }, []);
 
   const topOffset = announcementVisible ? "40px" : "0px";
+  const isHome = pathname === "/";
+  const isNavbarDark = !isHome && !scrolled;
 
   return (
     <>
       <nav
         id="navbar"
-        className={`navbar${scrolled ? " scrolled" : ""}`}
+        className={`navbar${scrolled ? " scrolled" : ""}${isNavbarDark ? " dark-nav-theme" : ""}`}
         style={{ top: topOffset }}
       >
         <div className="container">
@@ -56,7 +59,7 @@ export default function Navbar({ announcementVisible }: { announcementVisible: b
               }}
             >
               <img
-                src="/logo.png"
+                src={isNavbarDark ? "/logo-rev.png" : "/logo.png"}
                 alt="CANFINIS"
                 style={{
                   height: "48px",
@@ -128,9 +131,9 @@ export default function Navbar({ announcementVisible }: { announcementVisible: b
                 className="show-mobile"
               >
                 <div style={{ width: "22px", display: "flex", flexDirection: "column", gap: "5px" }}>
-                  <span style={{ display: "block", height: "1.5px", background: "var(--text)", borderRadius: "2px", transition: "background 0.3s" }} />
-                  <span style={{ display: "block", height: "1.5px", background: "var(--text)", borderRadius: "2px", transition: "background 0.3s" }} />
-                  <span style={{ display: "block", height: "1.5px", background: "var(--text)", borderRadius: "2px", transition: "background 0.3s" }} />
+                  <span style={{ display: "block", height: "1.5px", background: isNavbarDark ? "#fff" : "var(--text)", borderRadius: "2px", transition: "background 0.3s" }} />
+                  <span style={{ display: "block", height: "1.5px", background: isNavbarDark ? "#fff" : "var(--text)", borderRadius: "2px", transition: "background 0.3s" }} />
+                  <span style={{ display: "block", height: "1.5px", background: isNavbarDark ? "#fff" : "var(--text)", borderRadius: "2px", transition: "background 0.3s" }} />
                 </div>
               </button>
             </div>
@@ -220,6 +223,12 @@ export default function Navbar({ announcementVisible }: { announcementVisible: b
       )}
 
       <style>{`
+        .navbar.dark-nav-theme .nav-link {
+          color: rgba(255, 255, 255, 0.75);
+        }
+        .navbar.dark-nav-theme .nav-link:hover {
+          color: var(--primary);
+        }
         @media (max-width: 900px) {
           .hidden-mobile { display: none !important; }
           .show-mobile { display: block !important; }

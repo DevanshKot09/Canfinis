@@ -1,18 +1,29 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useReveal, revealStyle } from "./ScrollReveal";
 
-function useInView(threshold = 0.08) {
+function useInViewBidi(threshold = 0.08) {
   const ref = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const hasShown = useRef(false);
   useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setInView(true); observer.disconnect(); } },
-      { threshold }
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          hasShown.current = true;
+        } else if (hasShown.current) {
+          setVisible(false);
+        }
+      },
+      { threshold, rootMargin: "0px 0px -60px 0px" }
     );
-    if (ref.current) observer.observe(ref.current);
+    observer.observe(el);
     return () => observer.disconnect();
   }, [threshold]);
-  return { ref, inView };
+  return { ref, visible };
 }
 
 const PIPELINE = [
@@ -74,7 +85,8 @@ const PHASES = [
 ];
 
 export default function PipelineSection() {
-  const { ref, inView } = useInView(0.06);
+  const { ref: headerRef, visible: headerVisible } = useReveal({ threshold: 0.1 });
+  const { ref: dashboardRef, visible: dashboardVisible } = useInViewBidi(0.06);
   const [activeIdx, setActiveIdx] = useState(0);
   const active = PIPELINE[activeIdx];
 
@@ -82,7 +94,7 @@ export default function PipelineSection() {
     <section
       id="pipeline"
       style={{
-        padding: "80px 0 90px",
+        padding: "100px 0 110px",
         background: "var(--bg-warm)",
         position: "relative",
         overflow: "hidden",
@@ -118,6 +130,7 @@ export default function PipelineSection() {
       <div className="container" style={{ position: "relative", zIndex: 1 }}>
         {/* Header */}
         <div
+          ref={headerRef as React.RefObject<HTMLDivElement>}
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
@@ -127,7 +140,7 @@ export default function PipelineSection() {
           }}
           className="pipeline-header-grid"
         >
-          <div>
+          <div style={revealStyle(headerVisible, { from: "left", delay: 0 })}>
             <div className="section-tag" style={{ marginBottom: "20px" }}>
               Canfinis Pipeline
             </div>
@@ -162,6 +175,7 @@ export default function PipelineSection() {
               lineHeight: 1.8,
               fontSize: "1rem",
               fontFamily: "var(--font)",
+              ...revealStyle(headerVisible, { from: "right", delay: 100 }),
             }}
           >
             Harnessing our ex vivo Tumor Microenvironment Platform and advanced CAR-T designs to advance therapeutic pipelines for solid tumors across India and Southeast Asia.
@@ -170,7 +184,7 @@ export default function PipelineSection() {
 
         {/* Dashboard */}
         <div
-          ref={ref}
+          ref={dashboardRef}
           style={{
             display: "grid",
             gridTemplateColumns: "380px 1fr",
@@ -178,9 +192,10 @@ export default function PipelineSection() {
             background: "#fff",
             border: "1px solid var(--border)",
             boxShadow: "0 32px 80px rgba(0,0,0,0.07)",
-            opacity: inView ? 1 : 0,
-            transform: inView ? "translateY(0)" : "translateY(40px)",
+            opacity: dashboardVisible ? 1 : 0,
+            transform: dashboardVisible ? "translateY(0)" : "translateY(40px)",
             transition: "all 0.9s cubic-bezier(0.16, 1, 0.3, 1)",
+            willChange: "opacity, transform",
           }}
           className="pipeline-dashboard"
         >
